@@ -16,6 +16,7 @@ import telemetry_decoder as sdk
 from settings import load_settings
 from shield_test import check_shields
 from gear_test import check_gear
+from flight_test import check_flight
 
 
 def check_connection(app):
@@ -219,7 +220,7 @@ def check_bindings(root):
 def check_panel():
     import gui
     import startup
-    assert startup.VERSION == "0.12.3"
+    assert startup.VERSION == "0.13.1"
     from tkinter import Tk, Entry, ttk
     root = Tk()
     root.withdraw()
@@ -271,6 +272,8 @@ def run_packaged(app):
             assert set(audio_engine.VOICES) <= set(audio.v)
             assert set(audio_engine.TONES) <= set(audio.b)
             frame = GetMessageClass(sdk.load_schema().output_type)()
+            check_flight(app.TelemetryProcessor(audio), type(frame)())
+            app.logger.info("Flight and boost callout checks passed")
             check_gear(app.TelemetryProcessor(audio), type(frame)())
             app.logger.info('Gear transition and audio checks passed')
             processor = app.TelemetryProcessor(audio)

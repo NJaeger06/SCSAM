@@ -3,7 +3,7 @@ from pathlib import Path
 from queue import SimpleQueue
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace as NS
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import main
 from audio_engine import ASSETS, TONES, VOICES, AudioEngine
@@ -91,7 +91,8 @@ def check_hotkey():
         assert not routes(restored, "controller")
 
 
-def check_buttons():
+@patch("joystick_input.windows_buttons", return_value={})
+def check_buttons(_native):
     p = Mock()
     p.JOYBUTTONDOWN, p.JOYBUTTONUP, p.JOYDEVICEADDED, p.JOYDEVICEREMOVED = range(4)
     p.joystick.get_count.return_value = 0
@@ -172,6 +173,7 @@ def check_telemetry():
     audio.v = {key: key for key in (*VOICES, "TERRAIN")}
     audio.b = {key: key for key in TONES}
     audio.voice, audio.tone, audio.radar = Channel(), Channel(), Channel()
+    audio.mode_channels = {"COUPLING": Channel(), "LIMITER": Channel()}
     audio.terrain_parts, audio.terrain_gains = (), ()
     settings, _ = load_settings(Path("unused-selftest-settings.json"))
     settings["warnings"]["ALTITUDE"] = True
@@ -291,6 +293,7 @@ def check_telemetry():
     settings["volumes"].update(master=.5, voice=.6, warning=.4, radar=.2)
     processor.apply_settings(settings)
     assert (audio.voice.gain, audio.tone.gain, audio.radar.gain) == (.3, .2, .1)
+    assert all(channel.gain == .3 for channel in audio.mode_channels.values())
     settings["enabled"] = False
     processor.apply_settings(settings)
     step()
@@ -311,6 +314,13 @@ if __name__ == "__main__":
     check_settings()
     check_hotkey()
     check_buttons()
+    import joystick_input
+    if joystick_input.sys.platform == "win32":
+        with patch("joystick_input.ctypes.WinDLL") as dll:
+            dll.return_value.joyGetNumDevs.return_value = 1
+            dll.return_value.joyGetDevCapsW.side_effect = OSError("WinMM unavailable")
+            assert joystick_input.windows_buttons({0: (None, "0300" + "0"*28, "MFD", 0)}) == {}
+            dll.return_value.joyGetDevCapsW.assert_called_once()
     check_telemetry()
     print("Settings, binding and warning episode checks passed.")
 

@@ -2,7 +2,7 @@
 
 ## Star Citizen SDK
 
-SCEWS v0.12.3 uses telemetry definitions from [Cloud Imperium Games' Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4) for Alpha 5.0.0. Copyright Cloud Imperium Games.
+SCEWS v0.13.1 uses telemetry definitions from [Cloud Imperium Games' Star Citizen SDK sc-5.0.4](https://github.com/cig-oss/starcitizen-sdk/releases/tag/sc-5.0.4) for Alpha 5.0.0. Copyright Cloud Imperium Games.
 
 The [SDK directory](SDK/) contains the original [licence](SDK/LICENSE), [notice](SDK/NOTICE), [version information](SDK/SDK_VERSION.md), [schema notes](SDK/SCHEMAS.md) and unmodified protobuf definitions. SCEWS compiles those definitions into `SDK/telemetry.desc` and implements its own read-only Python client. The SDK viewer and game artwork are excluded.
 

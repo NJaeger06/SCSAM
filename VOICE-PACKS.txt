@@ -44,6 +44,15 @@ Record the words in any language. Keep these English filenames, replacing
     BingoNoise.wav            Low noise decoys
     FlaresEmpty.wav           Out of flares
     NoiseEmpty.wav            Out of noise decoys
+    Coupled.wav               Coupled
+    Decoupled.wav             Decoupled
+    SpeedLimiterOn.wav        Speed limiter on
+    SpeedLimiterOff.wav       Speed limiter off
+    Boost50.wav               Boost at 50% (Boost50% also accepted)
+    BoostLow.wav              Boost low at 25%
+    BoostCritical.wav         Boost critical at 10%
+    BoostUnavailable.wav      Game reports boost lockout
+    BoostAvailable.wav        Lockout cleared
 
 Use WAV or MP3 up to 5 MiB and 15 seconds per file. For consistent results,
 try 48 kHz, 16-bit mono PCM WAV. Keep spoken warnings short and trim silence.

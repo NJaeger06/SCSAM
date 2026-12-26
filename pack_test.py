@@ -37,8 +37,8 @@ def run_case(root):
     original = {key: sound.get_raw() for key, sound in audio.v.items()}
     tones = audio.b.copy()
     radio = packs.load_pack("RadioMale")
-    assert set(radio.clips) == set(packs.NAMES) and not radio.issues
-    assert len(packs.NAMES) == 12 and len(packs.LEVELS) == 13
+    assert set(radio.clips) == set(packs.NAMES) - set(packs.FLIGHT_VOICES) and not radio.issues
+    assert len(packs.NAMES) == 21 and len(packs.LEVELS) == 13
     assert all(clip.get_raw() != original[key] for key, clip in radio.clips.items())
     wav = radio.files["MISSILE"].read_bytes()
     mp3 = (packs.ASSETS / "Voices" / "BingoFuel.mp3").read_bytes()
@@ -65,7 +65,7 @@ def run_case(root):
     other.mkdir(parents=True)
     for name in packs.NAMES.values():
         (other / (name + ".MP3")).write_bytes(mp3)
-    assert len(packs.load_pack("Mixed").clips) == 12
+    assert len(packs.load_pack("Mixed").clips) == len(packs.NAMES)
     assert not packs.load_pack("../Mixed").clips
     selected = packs.load_pack(source.name)
     assert set(selected.clips) == {"MISSILE", "PULL"}
@@ -106,6 +106,7 @@ def run_case(root):
         assert audio.v["PULL"].get_raw() == radio.clips["PULL"].get_raw()
         assert audio.v["RED"].get_length() >= 1
         assert audio.b == tones
+        assert all(audio.v[k].get_raw() == original[k] for k in packs.FLIGHT_VOICES)
         assert all(audio.v[str(n)].get_raw() == original[str(n)] for n in packs.LEVELS)
         audio.warning("PULL")
         assert audio.voice.get_busy()

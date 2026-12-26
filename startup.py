@@ -1,4 +1,4 @@
-"""SCEWS v0.12.3 - Startup, consent and telemetry setup."""
+"""SCEWS v0.13.1 - Startup, consent and telemetry setup."""
 
 import ctypes
 import tkinter as tk
@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 from app_paths import user_data_dir
 
 
-VERSION = "0.12.3"
+VERSION = "0.13.1"
 AGREEMENT_VERSION = "1.2"
 
 APP_DIR = user_data_dir()

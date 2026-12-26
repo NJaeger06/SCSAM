@@ -10,6 +10,7 @@ import pygame
 
 from hotkey import GlobalHotkey
 from joystick_input import JoystickInput
+from flight_calls import FLIGHT_TOGGLES
 from settings import WARNINGS, load_settings, save_settings, routes
 from binding_editor import BindingEditor
 
@@ -79,7 +80,7 @@ def telemetry_dialog(root, commands, auto_enabled=False, remember=None):
 def run_panel(monitor):
     root = tk.Tk()
     style = apply_theme(root)
-    root.title("SCEWS v0.12.3 | TACTICAL GREEN")
+    root.title("SCEWS v0.13.1 | TACTICAL GREEN")
     icon = ICON
     root.resizable(False, False)
     settings, load_error = load_settings()
@@ -92,7 +93,7 @@ def run_panel(monitor):
 
     panel = ttk.Frame(root, padding=18)
     panel.grid(sticky="nsew")
-    ttk.Label(panel, text="SCEWS  v0.12.3", style="Title.TLabel").grid(sticky="w")
+    ttk.Label(panel, text="SCEWS  v0.13.1", style="Title.TLabel").grid(sticky="w")
     ttk.Label(panel, text="STARCITIZEN EARLY WARNING SYSTEM", style="Subtitle.TLabel").grid(sticky="w", pady=(0, 10))
 
     def persist():
@@ -203,14 +204,18 @@ def run_panel(monitor):
         settings["warnings"][key] = toggles[key].get()
         change()
 
+    for column in range(3):
+        warnings.columnconfigure(column, weight=1)
+    base_count = len(WARNINGS) - len(FLIGHT_TOGGLES)
     for index, (key, label) in enumerate(WARNINGS.items()):
+        row, col = divmod(index, 2) if index < base_count else (index - base_count, 2)
         toggles[key] = tk.BooleanVar(value=settings["warnings"][key])
         ttk.Checkbutton(warnings, text=label, variable=toggles[key],
                         command=lambda key=key: toggle_warning(key)).grid(
-                            row=index // 2, column=index % 2, sticky="w", padx=(0, 12))
+                            row=row, column=col, sticky="w", padx=(0, 12))
 
     ttk.Button(warnings, text="MAP TOGGLES", command=edit_inputs).grid(
-        row=len(WARNINGS) // 2, column=len(WARNINGS) % 2, sticky="ew")
+        row=base_count // 2, column=base_count % 2, sticky="ew")
 
     def activate(action):
         if action == "ACK":
@@ -293,7 +298,7 @@ def run_panel(monitor):
             with Image.open(icon) as image:
                 tray_image = image.convert("RGBA")
             tray = pystray.Icon(
-                "SCEWS", tray_image, "SCEWS v0.12.3",
+                "SCEWS", tray_image, "SCEWS v0.13.1",
                 pystray.Menu(
                     pystray.MenuItem("Open control panel", lambda: tray_actions.put("open"), default=True),
                     pystray.MenuItem("MASTER ACK", lambda: commands.put(("ack", None))),

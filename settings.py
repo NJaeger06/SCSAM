@@ -4,6 +4,7 @@ import math
 import sys
 from pathlib import Path
 from app_paths import user_data_dir
+from flight_calls import FLIGHT_TOGGLES
 
 WARNINGS = {
     "SH_LOW": "Shields low", "SH_CRIT": "Shields critical", "SH_DOWN": "Shields down",
@@ -11,6 +12,7 @@ WARNINGS = {
     "PULL": "Pull up", "RED": "Collision", "SINK": "Sink rate",
     "YELLOW": "Proximity", "ALTITUDE": "Altitude callouts",
     "FUEL": "Low fuel", "FLARES": "Flares", "NOISE": "Noise decoys",
+    **FLIGHT_TOGGLES,
 }
 VOLUMES = {"master": 0.60, "voice": 0.30, "warning": 0.30, "radar": 0.30}
 SETTINGS_PATH = Path(sys.executable if getattr(sys, "frozen", False) else __file__).with_name("settings.json")

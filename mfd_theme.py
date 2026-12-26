@@ -53,6 +53,9 @@ def apply_theme(root):
     style = ttk.Style(root)
     style.theme_use("clam")
 
+    style.configure("TNotebook", background=BG)
+    style.configure("TNotebook.Tab", background=PANEL, foreground=TEXT, padding=(12, 5))
+    style.map("TNotebook.Tab", background=[("selected", ACTIVE)], foreground=[("selected", GREEN)])
     root.option_add("*Font", FONT)
     root.option_add("*Background", BG)
     root.option_add("*Foreground", TEXT)

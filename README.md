@@ -2,7 +2,7 @@
 
 *Fly by instinct. Listen to your ship.*
 
-**v0.12.3 pre-release · Windows x64 · Star Citizen Alpha 5.0.0**
+**v0.13.1 pre-release · Windows x64 · Star Citizen Alpha 5.0.0**
 
 SCEWS turns your ship's telemetry into spoken warnings and cockpit tones. Choose Vesper or RadioMale, import a voice pack in your language, or replace a single alert. SCEWS runs alongside the game and leaves flight controls to you.
 
@@ -10,13 +10,13 @@ SCEWS turns your ship's telemetry into spoken warnings and cockpit tones. Choose
 
 > **Alpha software.** Warnings can be late, inaccurate or missing. Check your HUD. SCEWS is an independent, free community project. Neither Cloud Imperium Games nor Roberts Space Industries endorses or supports it.
 
-## [Download SCEWS v0.12.3 for Windows](https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.3)
+## [Download SCEWS v0.13.1 for Windows](https://github.com/NJaeger06/SCEWS/releases/tag/v0.13.1)
 
-**No Python required.** Download [`SCEWS-v0.12.3.exe`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.3/SCEWS-v0.12.3.exe) and run it directly.
+**No Python required.** Download [`SCEWS-v0.13.1.exe`](https://github.com/NJaeger06/SCEWS/releases/download/v0.13.1/SCEWS-v0.13.1.exe) and run it directly.
 
-For the portable version, download [`SCEWS-v0.12.3-Windows.zip`](https://github.com/NJaeger06/SCEWS/releases/download/v0.12.3/SCEWS-v0.12.3-Windows.zip), extract the entire archive, and run `SCEWS-Portable.exe`. Keep the `_internal` folder beside it.
+For the portable version, download [`SCEWS-v0.13.1-Windows.zip`](https://github.com/NJaeger06/SCEWS/releases/download/v0.13.1/SCEWS-v0.13.1-Windows.zip), extract the entire archive, and run `SCEWS-Portable.exe`. Keep the `_internal` folder beside it.
 
-Upgrading from v0.12.2? Exit the old app from the system tray first. SCEWS reuses your existing per-user settings, bindings and voice packs. If you saved settings beside the executable, keep them beside the new one.
+Upgrading? Exit the old app from the system tray first. SCEWS reuses your existing per-user settings, bindings and voice packs. If you saved settings beside the executable, keep them beside the new one.
 
 Then follow [Connect to your ship](#connect-to-your-ship) below.
 
@@ -28,12 +28,20 @@ Watch the SCEWS introduction and setup walkthrough on YouTube.
 
 [Watch the tutorial on YouTube](https://youtu.be/1BhEQTr7-BM)
 
+## Flight and boost callouts
+
+Switch between **Coupled** and **Decoupled** or turn the **speed limiter** on or off to hear the new state immediately. Each control has its own channel, so you can hear both during a missile warning. Switching back replaces only that control’s announcement. **Master ACK** silences all channels.
+
+Boost callouts cover **50%, 25% and 10%** reserves, plus “Boost unavailable” and “Boost available” when the game locks and restores boost. The first valid reading is silent. Each threshold resets after reserves climb five percentage points above it.
+
+All seven new switches start enabled. Set individual bindings in **Map Toggles → Flight & boost**. Packs that lack any of the nine new recordings use the bundled clips for those lines.
+
 ## Toggle warnings in flight
 
 Flying low? Put **Altitude callouts** on one MFD button and **Proximity** on another. Switch either off during the run and press again to restore it. **Collision** controls the urgent Obstacle warning separately.
 
 1. In **Warning Systems**, choose **Map Toggles**. **Map Controls** opens the same window.
-2. Click a cell beside any of the 13 warnings. Press one keyboard key or a joystick, HOTAS or MFD button. You can assign both to the same warning. Use **Esc** to cancel or **Clear** to remove a binding.
+2. Click a cell beside any of the 20 controls under **Warnings & ACK** or **Flight & boost**. Press one keyboard key or a joystick, HOTAS or MFD button. You can assign both to the same warning. Use **Esc** to cancel or **Clear** to remove a binding.
 3. Choose **Done** and return to the game. One press flips the checkbox, even in the system tray. Holding the button does not keep switching it. Bindings and warning states save across restarts.
 
 All new slots start empty. **Master ACK** still silences current alerts and keeps your existing assignments. SCEWS rejects duplicate assignments. Its global shortcuts also reach the game and other apps, so choose unused inputs and avoid keys you type in chat.
@@ -65,6 +73,8 @@ Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment
 | Shield damage | Spoken alerts at 30% (low), 15% (critical) and 0% (down) |
 | Close obstacle | Proximity beeps, then faster beeps and a repeating obstacle callout |
 | Rapid descent | Sink Rate and a higher-priority Pull Up warning when estimated time to impact is short |
+| Flight modes | Coupled or decoupled and speed limiter on or off when the mode changes |
+| Boost | 50%, low at 25%, critical at 10%, plus game lockout and recovery |
 | Altitude | 13 descending callouts from 2,500 to 5 |
 | Low hydrogen | Bingo Fuel at 20% with engines on and a valid positive reading |
 | Countermeasures | Separate low and empty warnings for flares and noise decoys |
@@ -77,7 +87,7 @@ Alpha 5.0 uses the in-game settings. You can skip the old PowerShell environment
 
 ## Make the cockpit yours
 
-- Open **Voice Packs & Custom Sounds** to switch voices or choose **Import folder**. A pack can replace any of 12 spoken warnings. For example, put `MissileFlareFlare.wav` and `PullUp.mp3` directly inside a folder named `Deutsch`.
+- Open **Voice Packs & Custom Sounds** to switch voices or choose **Import folder**. A pack can replace any of 21 spoken warnings. For example, put `MissileFlareFlare.wav` and `PullUp.mp3` directly inside a folder named `Deutsch`.
 - A custom clip takes priority over the selected pack. Missing pack lines use Vesper. **Clear override** restores the selected pack's sound. Your selection and replacements survive restarts.
 - Packs leave altitude calls and tones alone. You can still replace them individually. See the [complete naming and format guide](VOICE-PACKS.txt).
 - Use **Master ACK** or bind a keyboard key or controller button to acknowledge active warnings. Adjust voice, warning and radar volume independently. Master starts at 60% and each channel at 30%.
@@ -101,7 +111,7 @@ From the same PowerShell window, run the offline checks before building. The SDK
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm SCEWS.spec
 ```
 
-The build produces `dist\SCEWS.exe` and a portable directory under `dist\SCEWS-v0.12.3`. Keep the portable executable and its `_internal` folder together.
+The build produces `dist\SCEWS.exe` and a portable directory under `dist\SCEWS-v0.13.1`. Keep the portable executable and its `_internal` folder together.
 
 ## Credits and licences
 

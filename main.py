@@ -1,6 +1,6 @@
 
-"""SCEWS v0.12.3 - Starcitizen Early Warning System.
-Independent RWR channel and absolute missile priority.
+"""SCEWS v0.13.1 - Starcitizen Early Warning System.
+Independent radar and flight mode channels. Missiles lead the main warning channel.
 """
 
 import time
@@ -8,6 +8,7 @@ import math
 import threading
 import queue
 from settings import mixer_levels, WARNINGS
+from flight_calls import FlightCalls, FLIGHT_TOGGLES
 from audio_engine import AudioEngine, LEVELS
 
 
@@ -71,6 +72,10 @@ class TelemetryProcessor:
             self.reset()
         self.enabled = enabled
         self.warnings = settings["warnings"]
+        self.flight_calls.prune(self.warnings, time.monotonic())
+        for mode, channel in self.audio.mode_channels.items():
+            if not self.warnings[mode]:
+                channel.stop()
         if self.audio.state and not self.warnings[self.audio.state]:
             self.audio.warning(None)
         if not self.warnings["LOCK"]:
@@ -84,6 +89,7 @@ class TelemetryProcessor:
         self.acknowledged.update(self.active)
         self.shield_candidate = None
         self.pending.clear()
+        self.flight_calls.pending_boost = None
         self.audio.stop_all()
         self.callout = None
 
@@ -98,6 +104,7 @@ class TelemetryProcessor:
         self.high = {}
         self.status = {}
         self.pending = {}
+        self.flight_calls = FlightCalls()
         self.reset_shields()
         self.low_fuel_since = None
 
@@ -385,6 +392,7 @@ class TelemetryProcessor:
             self.previous = None
             self.armed.clear()
             self.reset_shields()
+            self.flight_calls = FlightCalls()
             self.holds = dict.fromkeys(self.holds)
             self.low_fuel_since = None
 
@@ -400,6 +408,10 @@ class TelemetryProcessor:
         missile = read(ann, "misl")
 
         flight = read(ship, "flight")
+        # Highest priority. No warning can delay or interrupt these transitions.
+        for mode, clip in self.flight_calls.mode_changes(flight, read, self.warnings):
+            self.audio.announce_mode(mode, clip)
+
         inst = read(flight, "instruments")
         flight_state = read(flight, "state")
         landed = read(flight_state, "is_landed")
@@ -444,6 +456,7 @@ class TelemetryProcessor:
 
         self.update_shields(ship, now)
         self.update_fuel(ship, inst, now)
+        self.flight_calls.update_boost(flight, read, self.warnings, now)
 
         # ==================================
         # COUNTERMEASURE WARNINGS
@@ -545,7 +558,7 @@ class TelemetryProcessor:
         # V8 MAIN WARNING PRIORITIES
         # ==================================
 
-        # Radar lock is handled independently.
+        # Radar lock and flight mode announcements play independently.
         #
         # Priority 1: Incoming missile
         # Priority 2: Pull up
@@ -630,6 +643,12 @@ class TelemetryProcessor:
             self.audio.voice.stop()
             self.callout = None
 
+        # Only boost uses the main voice channel among the flight toggles.
+        if self.callout in FLIGHT_TOGGLES:
+            if self.pending or self.flight_calls.pending_boost:
+                self.audio.voice.stop()
+                self.callout = None
+
         if number and self.callout != "ALTITUDE":
             self.audio.voice.stop()
 
@@ -643,6 +662,9 @@ class TelemetryProcessor:
                 key = next(iter(self.pending))
                 self.audio.speak(self.pending.pop(key))
                 self.callout = key
+            elif self.flight_calls.pending_boost:
+                self.callout = self.flight_calls.pop_boost()
+                self.audio.speak(self.callout)
 
 
 # ==========================================
@@ -872,7 +894,7 @@ def monitor(settings, commands, stop, report):
 
         audio = AudioEngine(settings["voice_pack"])
         processor = TelemetryProcessor(audio, settings)
-        logger.info("SCEWS v0.12.3 starting")
+        logger.info("SCEWS v0.13.1 starting")
         try:
             method = load_schema()
             logger.info("Telemetry SDK sc-5.0.4 loaded")

@@ -44,6 +44,6 @@ distribution = COLLECT(
     portable,
     analysis.binaries,
     analysis.datas,
-    name="SCEWS-v0.12.3",
+    name="SCEWS-v0.13.1",
 )
 

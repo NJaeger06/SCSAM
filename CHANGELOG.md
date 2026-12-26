@@ -1,5 +1,22 @@
 # SCEWS changelog
 
+## v0.13.1 - 26 December 2026 (Windows pre-release)
+
+### Changes since v0.12.3
+
+- Hear Coupled, Decoupled, Speed limiter on and Speed limiter off immediately, even during an active warning. Switching back replaces only that control’s previous callout.
+- Hear boost alerts at 50%, 25% and 10%, plus alerts when boost becomes unavailable or returns. The first valid reading is silent. Each threshold resets five percentage points above the limit.
+- Map seven new switches under **Map Toggles → Flight & boost**. All start enabled. Voice volume, individual switches and Master ACK still apply.
+- Customize nine new recordings. If a pack lacks a clip, SCEWS uses the bundled recording for that line.
+- Keep SDL controller input working if Windows cannot read joystick capabilities.
+
+## v0.13.0 - 25 December 2026 (local build)
+
+- Added coupled mode, speed limiter and boost callouts. Five boost alerts cover 50%, 25%, 10%, game lockout and recovery.
+- Added seven mappable switches and nine voice pack slots. Missing clips fall back to the bundled recordings.
+- Kept gear-down warning suppression unchanged. Flight messages yield to existing urgent warnings.
+- Retain SDL input when the optional Windows joystick capability query raises an OS error.
+
 ## v0.12.3 - 23 December 2026 (Windows pre-release)
 
 - Rename the project to SCEWS (Starcitizen Early Warning System), including app windows, tray menus, launcher, icon filename, build outputs and bundled warning-tone filenames.

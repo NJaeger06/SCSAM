@@ -8,6 +8,7 @@ import sys
 import pygame
 
 from settings import SETTINGS_PATH
+from flight_calls import FLIGHT_VOICES
 
 ROOT = Path(__file__).resolve().parent
 
@@ -29,6 +30,7 @@ VOICES = {
     "NOISE": "BingoNoise.mp3",
     "EMPTY_FLARES": "FlaresEmpty.mp3",
     "EMPTY_NOISE": "NoiseEmpty.mp3",
+    **{key: name + ".mp3" for key, name in FLIGHT_VOICES.items()},
     **{str(n): f"{n}.mp3" for n in LEVELS}
 }
 
@@ -43,9 +45,11 @@ NAMES = {
     "SINK": "SinkRate", "SH_LOW": "ShieldsLow", "SH_CRIT": "ShieldsCritical",
     "SH_DOWN": "ShieldsDown", "FUEL": "BingoFuel", "FLARES": "BingoFlares",
     "NOISE": "BingoNoise", "EMPTY_FLARES": "FlaresEmpty", "EMPTY_NOISE": "NoiseEmpty",
+    **FLIGHT_VOICES,
 }
 SLOTS = {name.casefold(): key for key, name in NAMES.items()}
 # Accept original Vesper and RadioMale spellings without renaming user files.
+SLOTS["boost50%"] = "BOOST_50"
 SLOTS.update(missleflareflare="MISSILE", shieldcritical="SH_CRIT",
              shielddown="SH_DOWN", schielddown="SH_DOWN")
 BUILTINS = {"Vesper": None, "RadioMale": ASSETS / "RadioMale"}

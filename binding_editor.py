@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from mfd_theme import AMBER, GREEN, set_window_icon
+from flight_calls import FLIGHT_TOGGLES
 from settings import WARNINGS, assign, bindings, routes
 
 ACTIONS = {"ACK": "Master ACK", **WARNINGS}
@@ -24,19 +25,27 @@ class BindingEditor:
         set_window_icon(win)
         box = ttk.Frame(win, padding=14)
         box.grid()
-        for col, text in ((0, "ACTION"), (1, "KEYBOARD"), (3, "CONTROLLER / MFD")):
-            ttk.Label(box, text=text, foreground=GREEN).grid(row=0, column=col, sticky="w")
+        tabs = ttk.Notebook(box)
+        tabs.grid(sticky="ew", columnspan=5)
+        pages = {}
+        for flight, title in ((False, "Warnings & ACK"), (True, "Flight & boost")):
+            page = pages[flight] = ttk.Frame(tabs, padding=6)
+            tabs.add(page, text=title)
+            for col, text in ((0, "ACTION"), (1, "KEYBOARD"), (3, "CONTROLLER / MFD")):
+                ttk.Label(page, text=text, foreground=GREEN).grid(row=0, column=col, sticky="w")
+        tabs.bind("<<NotebookTabChanged>>", lambda event: self.reset() if self.target else None)
         for row, (action, name) in enumerate(ACTIONS.items(), 1):
-            ttk.Label(box, text=name).grid(row=row, column=0, sticky="w", padx=(0, 12))
+            page = pages[action in FLIGHT_TOGGLES]
+            ttk.Label(page, text=name).grid(row=row, column=0, sticky="w", padx=(0, 12))
             for col, kind, width, device in ((1, "keybind", 16, hook), (3, "controller", 32, controller)):
                 target = action, kind
-                button = ttk.Button(box, width=width, command=lambda t=target: self.begin(t))
+                button = ttk.Button(page, width=width, command=lambda t=target: self.begin(t))
                 button.grid(row=row, column=col, pady=1)
                 if device is None:
                     button.state(["disabled"])
                 clear = None
                 if target != ("ACK", "keybind"):
-                    clear = ttk.Button(box, text="Clear", width=5,
+                    clear = ttk.Button(page, text="Clear", width=5,
                                        command=lambda t=target: self.clear(t))
                     clear.grid(row=row, column=col + 1, padx=(3, 9))
                 self.cells[target] = button, clear

@@ -9,19 +9,25 @@ def windows_buttons(devices):
     """Match unique USB vendor/product pairs, never Windows joystick order."""
     if sys.platform != "win32" or not devices:
         return {}
+    matches = {}
+    for instance, (_, guid, _, _) in devices.items():
+        if len(guid) == 32 and guid.startswith("0300"):
+            matches.setdefault(guid[8:12] + guid[16:20], []).append(instance)
+    if not matches:
+        return {}
     try:
         mm = ctypes.WinDLL("winmm")
     except OSError:
         return {}
     caps = ctypes.create_string_buffer(728)  # JOYCAPSW starts with wMid and wPid
     native = {}
-    for index in range(mm.joyGetNumDevs()):
-        if mm.joyGetDevCapsW(index, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
-            native.setdefault(caps.raw[:4].hex(), []).append(index)
-    matches = {}
-    for instance, (_, guid, _, _) in devices.items():
-        if len(guid) == 32 and guid.startswith("0300"):
-            matches.setdefault(guid[8:12] + guid[16:20], []).append(instance)
+    try:
+        for index in range(mm.joyGetNumDevs()):
+            if mm.joyGetDevCapsW(index, ctypes.byref(caps), ctypes.sizeof(caps)) == 0:
+                native.setdefault(caps.raw[:4].hex(), []).append(index)
+    except OSError:
+        # WinMM is optional. Keep SDL events and button polling available.
+        return {}
     readers = {}
     for usb, instances in matches.items():
         if len(instances) != 1 or len(native.get(usb, ())) != 1:

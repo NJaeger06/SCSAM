@@ -1,15 +1,26 @@
-SCEWS v0.12.3 for Windows x64 | Star Citizen Alpha 5.0.0
+SCEWS v0.13.1 for Windows x64 | Star Citizen Alpha 5.0.0
 
 Independent, unofficial cockpit audio assistant. Neither RSI nor Cloud Imperium
 Games endorses or supports SCEWS. Warnings may be inaccurate, delayed or missing.
 Support and privacy contact is NJaeger06 at https://github.com/NJaeger06/SCEWS/issues.
 Never post passphrases, personal data or unreviewed logs.
 
+Flight callouts in v0.13.1
+Use Map Toggles > Flight & boost for the coupled mode and speed limiter pairs,
+plus separate 50%, 25%, 10%, unavailable and available boost announcements.
+Coupled mode and speed limiter changes play over any warning, even if both
+change at once. A reversal replaces only that control's previous announcement.
+Both use the voice volume and stop on Master ACK.
+All seven switches start on. Voice packs can override all nine recordings.
+The first sample after connection is silent. Boost thresholds rearm after
+recharging five percentage points above each limit.
+
 Rebrand in v0.12.3
 SCEWS means Starcitizen Early Warning System. The app, tray, launcher, icon
 filename, build configuration and bundled tone filenames use the new name.
-Download SCEWS-v0.12.3.exe or SCEWS-v0.12.3-Windows.zip from
-https://github.com/NJaeger06/SCEWS/releases/tag/v0.12.3
+Download SCEWS-v0.13.1.exe or SCEWS-v0.13.1-Windows.zip from
+https://github.com/NJaeger06/SCEWS/releases/tag/v0.13.1
+Run the EXE directly or extract the complete Windows ZIP.
 For the ZIP, extract everything and run SCEWS-Portable.exe beside _internal.
 Existing installations reuse %LOCALAPPDATA%\SCSAM when no SCEWS data folder
 exists. This keeps settings, custom sounds, imported packs and agreement memory.
@@ -39,7 +50,7 @@ Voice packs in v0.12.0
 Open VOICE PACKS & CUSTOM SOUNDS. Switch between Vesper and RadioMale or
 use Import folder for another voice or language. To install by copying,
 click Open VoicePacks, drop in a folder, click Refresh and choose its name.
-Use Filename guide for the 12 WAV/MP3 names, or see VOICE-PACKS.txt.
+Use Filename guide for the 21 WAV/MP3 names, or see VOICE-PACKS.txt.
 Individual overrides stay active across packs and restarts. Clear override
 restores one sound from the current pack. Vesper covers missing lines.
 Altitude calls, warning tones, toggles and bindings remain independent.
@@ -143,7 +154,7 @@ Use 64-bit Python 3.12 with Tk on Windows. From the source folder run
 The descriptor is supplied. To regenerate it with protoc 30.2, run
   protoc -I SDK/proto --include_imports --descriptor_set_out=SDK/telemetry.desc sc/game/telemetry/v1/api.proto
 
-dist\SCEWS-v0.12.3 contains the portable build. dist\SCEWS.exe is a single-file
+dist\SCEWS-v0.13.1 contains the portable build. dist\SCEWS.exe is a single-file
 alternative that needs a working Windows temp directory for Tcl/Tk extraction.
 If it reports an init.tcl error, use the portable folder instead.
 Pass --self-test to either executable to use dummy audio and a temporary local

@@ -1,11 +1,12 @@
 
-"""SCEWS v0.12.3 - Independent Radar Warning Audio Engine."""
+"""SCEWS v0.13.1 - Independent Radar Warning Audio Engine."""
 
 from array import array
 import time
 import pygame
 
 from settings import VOLUMES
+from flight_calls import MODES
 from custom_sounds import load_clip
 
 from voice_packs import ASSETS, LEVELS, VOICES, load_pack, default_voice
@@ -26,12 +27,14 @@ class AudioEngine:
 
         pygame.mixer.init(48000, -16, 2, 512)
         pygame.mixer.set_num_channels(8)
-        pygame.mixer.set_reserved(3)
+        pygame.mixer.set_reserved(3 + len(MODES))
 
         # Independent audio channels
         self.voice = pygame.mixer.Channel(0)
         self.tone = pygame.mixer.Channel(1)
         self.radar = pygame.mixer.Channel(2)
+        # A reversal replaces only the previous announcement for that control.
+        self.mode_channels = {key: pygame.mixer.Channel(i) for i, key in enumerate(MODES, 3)}
 
         self.v = {}
         self.b = {}
@@ -40,7 +43,7 @@ class AudioEngine:
         self.radar_active = False
 
         print("=" * 50)
-        print("SCEWS AUDIO ENGINE v0.12.3")
+        print("SCEWS AUDIO ENGINE v0.13.1")
         print("=" * 50)
 
         pack = load_pack(voice_pack)
@@ -120,6 +123,8 @@ class AudioEngine:
         self.volumes = volumes
         master = volumes["master"]
         self.voice.set_volume(master * (1 if self.state == "PULL" else volumes["voice"]))
+        for channel in self.mode_channels.values():
+            channel.set_volume(master * volumes["voice"])
         self.tone.set_volume(master * volumes["warning"])
         self.radar.set_volume(master * volumes["radar"])
         if self.state == "PULL" and self.terrain_gains != self.pull_gains():
@@ -151,6 +156,14 @@ class AudioEngine:
     # ==========================================
     # VOICE ANNOUNCEMENTS
     # ==========================================
+
+    def announce_mode(self, mode, clip):
+        channel = self.mode_channels[mode]
+        if clip not in self.v:
+            channel.stop()
+            return
+        channel.play(self.v[clip])
+        channel.set_volume(self.volumes["master"] * self.volumes["voice"])
 
     def speak(self, key, loop=False):
 
@@ -265,6 +278,8 @@ class AudioEngine:
         self.voice.stop()
         self.tone.stop()
         self.radar.stop()
+        for channel in self.mode_channels.values():
+            channel.stop()
 
     # ==========================================
     # SHUTDOWN
@@ -291,7 +306,7 @@ if __name__ == "__main__":
 
             print()
             print("=" * 50)
-            print("SCEWS v0.12.3 AUDIO TEST")
+            print("SCEWS v0.13.1 AUDIO TEST")
             print("=" * 50)
 
             print("1  - WOOP + PULL UP")

@@ -8,7 +8,9 @@ from voice_packs import (ASSETS, VOICES, DIRECTORY as PACKS, GUIDE, NAMES,
                          default_voice, discover, import_pack, load_pack, read_clip)
 
 DIRECTORY = SETTINGS_PATH.parent / "CustomSounds"
-LABELS = {**WARNINGS, "EMPTY_FLARES": "Flares empty", "EMPTY_NOISE": "Noise empty",
+LABELS = {**WARNINGS, "COUPLED": "Coupled", "DECOUPLED": "Decoupled",
+          "LIMITER_ON": "Speed limiter on", "LIMITER_OFF": "Speed limiter off",
+          "EMPTY_FLARES": "Flares empty", "EMPTY_NOISE": "Noise empty",
           "FLARES": "Low flares", "NOISE": "Low noise decoys",
           "TARGET": "Target lock (offline test only)"}
 
@@ -123,10 +125,10 @@ def open_editor(root, settings, commands, persist):
         pack = candidate
         selector.set(pack.name)
         if pack.name == "Vesper":
-            summary.set("12 original warnings")
+            summary.set(f"{len(NAMES)} original warnings")
         else:
             count = len(pack.clips)
-            text = f"{count}/12 warnings loaded"
+            text = f"{count}/{len(NAMES)} warnings loaded"
             if count < len(NAMES):
                 text += f"  |  {len(NAMES) - count} use Vesper"
             if pack.issues:
